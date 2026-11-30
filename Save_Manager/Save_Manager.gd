@@ -33,3 +33,8 @@ func load_data():
 	if data.is_empty():
 		push_warning("No data received.")
 		return
+
+func save_game(player_ref):
+	var data = get_data_to_save(player_ref)
+	save_file(data)
+	
