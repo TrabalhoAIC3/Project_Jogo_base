@@ -2,6 +2,10 @@ extends Control
 
 const ACCENT := Color("a5ef72")
 const MUTED := Color("98a7bb")
+const SURFACE := Color("151f30")
+const BORDER := Color("2b3c52")
+const PLAYER_ONE := preload("res://Textures/Player/ImageToStl.com_merged-document(1).png")
+const PLAYER_TWO := preload("res://Textures/Player/player2.png")
 var name_input: LineEdit
 var code_input: LineEdit
 var status: Label
@@ -44,126 +48,229 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var skin := Theme.new()
-	skin.default_font_size = 18
-	skin.set_color("font_color", "Label", Color("eaf0f8"))
-	skin.set_color("font_color", "Button", Color("eaf0f8"))
-	skin.set_color("font_disabled_color", "Button", Color("657085"))
-	skin.set_stylebox("normal", "Button", _box(Color("24344a")))
-	skin.set_stylebox("hover", "Button", _box(Color("344a63")))
-	skin.set_stylebox("pressed", "Button", _box(Color("416039")))
-	skin.set_stylebox("disabled", "Button", _box(Color("172234")))
-	skin.set_stylebox("normal", "LineEdit", _box(Color("0c1420")))
-	skin.set_stylebox("focus", "LineEdit", _box(Color("162737"), ACCENT))
-	skin.set_color("font_color", "LineEdit", Color("eaf0f8"))
+	skin.default_font_size = 16
+	skin.set_color("font_color", "Label", Color("edf4ff"))
+	skin.set_color("font_color", "Button", Color("edf4ff"))
+	skin.set_color("font_disabled_color", "Button", Color("69778d"))
+	skin.set_stylebox("normal", "Button", _box(Color("26364b"), BORDER, 10, 14))
+	skin.set_stylebox("hover", "Button", _box(Color("344963"), Color("496078"), 10, 14))
+	skin.set_stylebox("pressed", "Button", _box(Color("203d32"), Color("527d4c"), 10, 14))
+	skin.set_stylebox("disabled", "Button", _box(Color("192435"), Color("253247"), 10, 14))
+	skin.set_stylebox("normal", "LineEdit", _box(Color("0d1522"), Color("2b3b50"), 10, 14))
+	skin.set_stylebox("focus", "LineEdit", _box(Color("111d2b"), ACCENT, 10, 14))
+	skin.set_color("font_color", "LineEdit", Color("edf4ff"))
+	skin.set_color("font_placeholder_color", "LineEdit", Color("718198"))
 	theme = skin
 	var background := ColorRect.new()
-	background.color = Color("0b111b")
+	background.color = Color("0a101a")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	var glow := ColorRect.new()
+	glow.color = Color("101d27")
+	glow.anchor_left = 0.52
+	glow.anchor_right = 1.0
+	glow.anchor_bottom = 1.0
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(glow)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 38)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	add_child(margin)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 16)
+	layout.add_theme_constant_override("separation", 10)
 	margin.add_child(layout)
+
+	# Top bar: marca do jogo e estado da conexão.
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 16)
 	layout.add_child(header)
-	var title := _label("SURVIVAL ARENA", 34)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	status = _label("Conectando ao servidor…", 16, MUTED)
+	var brand := HBoxContainer.new()
+	brand.add_theme_constant_override("separation", 0)
+	header.add_child(brand)
+	brand.add_child(_label("SURVIVAL", 23, Color("edf4ff")))
+	brand.add_child(_label(" ARENA", 23, ACCENT))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
+	status = _label("● CONECTANDO", 14, MUTED)
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(status)
-	header.add_child(_button("Reconectar", _reconnect))
-	layout.add_child(_label("Monte sua equipe. Prepare-se para sobreviver.", 18, MUTED))
+	var reconnect := _button("Reconectar", _reconnect)
+	reconnect.custom_minimum_size = Vector2(122, 40)
+	header.add_child(reconnect)
+
+	# Hero panel com os personagens do jogo para dar identidade à tela.
+	var hero := PanelContainer.new()
+	hero.custom_minimum_size.y = 126
+	hero.add_theme_stylebox_override("panel", _box(Color("121c2a"), BORDER, 16, 16))
+	layout.add_child(hero)
+	var hero_row := HBoxContainer.new()
+	hero_row.add_theme_constant_override("separation", 12)
+	hero.add_child(hero_row)
+	var hero_copy := VBoxContainer.new()
+	hero_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_copy.add_theme_constant_override("separation", 5)
+	hero_row.add_child(hero_copy)
+	hero_copy.add_child(_label("REÚNA SEU ESQUADRÃO", 13, ACCENT))
+	hero_copy.add_child(_label("A arena fica melhor\nquando vocês lutam juntos.", 27))
+	hero_copy.add_child(_label("Crie uma sala, convide alguém e sobrevivam lado a lado.", 15, MUTED))
+	var showcase := HBoxContainer.new()
+	showcase.alignment = BoxContainer.ALIGNMENT_CENTER
+	showcase.add_theme_constant_override("separation", 14)
+	hero_row.add_child(showcase)
+	showcase.add_child(_showcase_player(PLAYER_ONE, "JOGADOR 1", Color("7ab8ff")))
+	showcase.add_child(_label("+", 25, Color("718198")))
+	showcase.add_child(_showcase_player(PLAYER_TWO, "JOGADOR 2", ACCENT))
+
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation", 20)
+	columns.add_theme_constant_override("separation", 14)
 	layout.add_child(columns)
-	var browse := _panel(columns)
-	browse.add_child(_label("ENCONTRE SUA EQUIPE", 22, ACCENT))
-	browse.add_child(_label("Seu nome", 16, MUTED))
+	var browse := _panel(columns, 1.08)
+	browse.add_child(_label("PROCURAR PARTIDA", 13, ACCENT))
+	browse.add_child(_label("Entre na arena", 24))
+	browse.add_child(_label("Escolha um nome e crie ou encontre uma sala.", 14, MUTED))
+	browse.add_child(_label("SEU NOME", 12, MUTED))
 	name_input = LineEdit.new()
 	name_input.placeholder_text = "Como você quer ser chamado?"
 	name_input.max_length = 24
 	name_input.text = WebSocketClient.player_name
 	name_input.custom_minimum_size.y = 44
 	browse.add_child(name_input)
-	create_button = _button("+ Criar sala", _create_room)
+	create_button = _button("＋   Criar nova sala", _create_room)
+	create_button.custom_minimum_size.y = 44
+	_style_button(create_button, ACCENT, Color("102017"))
 	browse.add_child(create_button)
-	browse.add_child(_label("Ou entre com o código da sala", 16, MUTED))
+	browse.add_child(_label("OU ENTRE COM UM CÓDIGO", 12, MUTED))
 	var join_row := HBoxContainer.new()
+	join_row.add_theme_constant_override("separation", 8)
 	browse.add_child(join_row)
 	code_input = LineEdit.new()
-	code_input.placeholder_text = "Ex.: A1B2C3"
+	code_input.placeholder_text = "CÓDIGO DA SALA"
 	code_input.max_length = 6
 	code_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	code_input.custom_minimum_size.y = 44
 	code_input.text_submitted.connect(func(_text: String): _join_room(code_input.text))
 	join_row.add_child(code_input)
-	join_button = _button("Entrar", func(): _join_room(code_input.text))
+	join_button = _button("Entrar  →", func(): _join_room(code_input.text))
+	join_button.custom_minimum_size = Vector2(104, 44)
 	join_row.add_child(join_button)
 	var rooms_header := HBoxContainer.new()
+	rooms_header.add_theme_constant_override("separation", 12)
 	browse.add_child(rooms_header)
-	var rooms_title := _label("SALAS DISPONÍVEIS", 18)
+	var rooms_title := _label("SALAS ABERTAS", 14)
 	rooms_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rooms_header.add_child(rooms_title)
-	rooms_header.add_child(_button("Atualizar", _refresh_rooms))
+	var refresh := _button("↻ Atualizar", _refresh_rooms)
+	refresh.custom_minimum_size = Vector2(104, 36)
+	rooms_header.add_child(refresh)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	browse.add_child(scroll)
 	rooms_list = VBoxContainer.new()
 	rooms_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rooms_list.add_theme_constant_override("separation", 7)
 	scroll.add_child(rooms_list)
-	rooms_list.add_child(_label("Aguardando conexão…", 16, MUTED))
-	var team := _panel(columns)
-	room_title = _label("SUA SALA", 26, ACCENT)
+	rooms_list.add_child(_label("Conectando para procurar salas…", 14, MUTED))
+	var team := _panel(columns, 0.92)
+	team.add_child(_label("SUA EQUIPE", 13, ACCENT))
+	room_title = _label("Sala ainda não criada", 23)
 	team.add_child(room_title)
-	team.add_child(_label("Até 2 sobreviventes por equipe", 17, MUTED))
+	team.add_child(_label("DOIS SOBREVIVENTES. UMA SÓ ARENA.", 12, MUTED))
 	copy_button = _button("Copiar código", func():
 		DisplayServer.clipboard_set(str(WebSocketClient.current_room.get("code", "")))
-		feedback.text = "Código copiado. Envie para sua equipe!")
+		feedback.text = "Código copiado. Envie para sua equipe!"
+	)
+	copy_button.custom_minimum_size.y = 46
 	team.add_child(copy_button)
+	team.add_child(_label("JOGADORES", 12, MUTED))
 	var players_scroll := ScrollContainer.new()
 	players_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	players_scroll.custom_minimum_size.y = 130
+	players_scroll.custom_minimum_size.y = 110
+	players_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	team.add_child(players_scroll)
 	players_list = VBoxContainer.new()
 	players_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	players_list.add_theme_constant_override("separation", 12)
+	players_list.add_theme_constant_override("separation", 8)
 	players_scroll.add_child(players_list)
-	ready_button = _button("Marcar Pronto", _toggle_ready)
+	ready_button = _button("Estou pronto", _toggle_ready)
+	ready_button.custom_minimum_size.y = 48
+	_style_button(ready_button, Color("a5ef72"), Color("102017"))
 	team.add_child(ready_button)
-	start_button = _button("Iniciar partida", func(): _request({"type": "game_start"}))
+	start_button = _button("Iniciar partida  →", func(): _request({"type": "game_start"}))
+	start_button.custom_minimum_size.y = 48
+	_style_button(start_button, Color("a5ef72"), Color("102017"))
 	team.add_child(start_button)
 	leave_button = _button("Sair da sala", func(): _request({"type": "room_leave"}))
 	team.add_child(leave_button)
-	feedback = _label("O anfitrião inicia quando todos estiverem prontos.", 16, MUTED)
+	feedback = _label("Crie uma sala para começar a montar sua equipe.", 14, MUTED)
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(feedback)
-	layout.add_child(_label("ATÉ 2 JOGADORES  /  CONEXÃO ONLINE", 13, MUTED))
+	var footer := HBoxContainer.new()
+	footer.add_child(_label("MODO COOPERATIVO", 11, Color("65758c")))
+	var footer_spacer := Control.new()
+	footer_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(footer_spacer)
+	footer.add_child(_label("ATÉ 2 JOGADORES   ·   CONEXÃO ONLINE", 11, Color("65758c")))
+	layout.add_child(footer)
 
 
-func _box(color: Color, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
+func _box(color: Color, border: Color = Color.TRANSPARENT, radius: int = 10, padding: int = 14) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
-	box.set_corner_radius_all(8)
-	box.set_content_margin_all(12)
+	box.set_corner_radius_all(radius)
+	box.set_content_margin_all(padding)
 	box.border_color = border
 	box.set_border_width_all(1)
 	return box
 
 
-func _panel(parent: Control) -> VBoxContainer:
+func _panel(parent: Control, expand_ratio: float = 1.0) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _box(Color("131e2d")))
+	panel.size_flags_stretch_ratio = expand_ratio
+	panel.add_theme_stylebox_override("panel", _box(SURFACE, BORDER, 14, 16))
 	parent.add_child(panel)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
+	content.add_theme_constant_override("separation", 8)
 	panel.add_child(content)
 	return content
+
+
+func _style_button(button: Button, background: Color, foreground: Color) -> void:
+	button.add_theme_color_override("font_color", foreground)
+	button.add_theme_color_override("font_hover_color", foreground)
+	button.add_theme_color_override("font_pressed_color", foreground)
+	button.add_theme_stylebox_override("normal", _box(background, background.lightened(0.1), 10, 12))
+	button.add_theme_stylebox_override("hover", _box(background.lightened(0.08), background.lightened(0.18), 10, 12))
+	button.add_theme_stylebox_override("pressed", _box(background.darkened(0.08), background.lightened(0.05), 10, 12))
+	button.add_theme_stylebox_override("disabled", _box(Color("243044"), Color("2b3b50"), 10, 12))
+	button.add_theme_color_override("font_disabled_color", Color("75839a"))
+
+
+func _showcase_player(texture: Texture2D, player_name: String, accent: Color) -> VBoxContainer:
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 2)
+	var avatar := TextureRect.new()
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = Rect2(0, 0, texture.get_width() / 4.0, texture.get_height())
+	avatar.texture = atlas
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	avatar.custom_minimum_size = Vector2(56, 64)
+	stack.add_child(avatar)
+	var caption := _label(player_name, 10, accent)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(caption)
+	return stack
 
 
 func _label(text: String, font_size: int = 18, color: Color = Color("eaf0f8")) -> Label:
@@ -238,10 +345,12 @@ func _toggle_ready() -> void:
 
 func _online() -> void:
 	if WebSocketClient.lobby_version < 1:
-		status.text = "Servidor aguardando atualização"
+		status.text = "● ATUALIZANDO SERVIDOR"
+		status.add_theme_color_override("font_color", Color("ffcb70"))
 		feedback.text = "Aguarde o deploy do lobby e reconecte."
 	else:
-		status.text = "● Online"
+		status.text = "● ONLINE"
+		status.add_theme_color_override("font_color", ACCENT)
 		_refresh_rooms()
 		if WebSocketClient.last_room_code != "" and not WebSocketClient.player_name.is_empty():
 			_request({"type": "room_join", "code": WebSocketClient.last_room_code, "name": WebSocketClient.player_name})
@@ -255,12 +364,13 @@ func _on_message(message: Dictionary) -> void:
 			_clear(rooms_list)
 			var rooms: Array = message.get("rooms", [])
 			if rooms.is_empty():
-				rooms_list.add_child(_label("Nenhuma sala. Seja o primeiro a criar!", 16, MUTED))
+				rooms_list.add_child(_label("Nenhuma sala aberta por enquanto.\nCrie uma e chame sua equipe!", 14, MUTED))
 			for room: Dictionary in rooms:
 				var code := str(room.get("code", ""))
 				var capacity := int(room.get("capacity", 2))
-				var button := _button("%s · %s · %s/%s" % [code, room.get("host_name", ""), room.get("player_count", 0), capacity], _join_room.bind(code))
+				var button := _button("  %s     %s     %s/%s jogadores" % [code, room.get("host_name", "Anfitrião"), room.get("player_count", 0), capacity], _join_room.bind(code))
 				button.clip_text = true
+				button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				button.set_meta("full", int(room.get("player_count", 0)) >= capacity)
 				rooms_list.add_child(button)
 		"room_state":
@@ -288,7 +398,8 @@ func _finish_request() -> void:
 
 func _on_disconnected(_code: int, _reason: String) -> void:
 	_finish_request()
-	status.text = "● Desconectado"
+	status.text = "● DESCONECTADO"
+	status.add_theme_color_override("font_color", Color("ff8585"))
 	feedback.text = "A conexão caiu. Reconecte para entrar em uma nova sala."
 	_clear(rooms_list)
 	_render_room()
@@ -312,22 +423,67 @@ func _render_room() -> void:
 	_clear(players_list)
 	var room := WebSocketClient.current_room
 	if room.is_empty():
-		room_title.text = "SUA SALA"
-		players_list.add_child(_label("Crie uma sala ou entre na equipe\nde um amigo.", 18, MUTED))
+		room_title.text = "Sala ainda não criada"
+		var invitation := PanelContainer.new()
+		invitation.add_theme_stylebox_override("panel", _box(Color("101927"), Color("26364a"), 12, 14))
+		players_list.add_child(invitation)
+		var invite_copy := VBoxContainer.new()
+		invite_copy.add_theme_constant_override("separation", 4)
+		invitation.add_child(invite_copy)
+		invite_copy.add_child(_label("＋", 23, Color("6d819b")))
+		invite_copy.add_child(_label("Sua vaga está esperando.", 15))
+		invite_copy.add_child(_label("Crie uma sala ou entre com um código.", 12, MUTED))
 		return
-	room_title.text = "SALA  " + str(room.get("code", ""))
-	for player: Dictionary in room.get("players", []):
-		var suffix := "  ·  ANFITRIÃO" if player.get("id") == room.get("host_id") else ""
-		if player.get("id") == WebSocketClient.client_id:
-			suffix += "  ·  VOCÊ"
-		var ready := bool(player.get("ready", false))
-		var player_label := _label(str(player.get("name", "")) + suffix, 18)
-		player_label.clip_text = true
-		player_label.tooltip_text = player_label.text
-		players_list.add_child(player_label)
-		players_list.add_child(_label("● Pronto" if ready else "○ Preparando…", 15, ACCENT if ready else MUTED))
-	for index in range(room.get("players", []).size(), int(room.get("capacity", 2))):
-		players_list.add_child(_label("+ Vaga disponível", 17, Color("52647a")))
+	room_title.text = "Sala  " + str(room.get("code", ""))
+	var players: Array = room.get("players", [])
+	for index in range(players.size()):
+		players_list.add_child(_player_card(players[index], index, room))
+	for _index in range(players.size(), int(room.get("capacity", 2))):
+		var open_slot := PanelContainer.new()
+		open_slot.add_theme_stylebox_override("panel", _box(Color("101927"), Color("26364a"), 12, 12))
+		players_list.add_child(open_slot)
+		open_slot.add_child(_label("＋  Vaga disponível para seu parceiro", 13, Color("73839a")))
+
+
+func _player_card(player: Dictionary, index: int, room: Dictionary) -> PanelContainer:
+	var is_host := player.get("id") == room.get("host_id")
+	var is_you := player.get("id") == WebSocketClient.client_id
+	var is_ready := bool(player.get("ready", false))
+	var tint := Color("7ab8ff") if index == 0 else ACCENT
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _box(Color("1a2637"), Color("314159"), 12, 10))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	card.add_child(row)
+	var avatar := TextureRect.new()
+	var texture: Texture2D = PLAYER_ONE if index == 0 else PLAYER_TWO
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = Rect2(0, 0, texture.get_width() / 4.0, texture.get_height())
+	avatar.texture = atlas
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	avatar.custom_minimum_size = Vector2(46, 48)
+	row.add_child(avatar)
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.alignment = BoxContainer.ALIGNMENT_CENTER
+	details.add_theme_constant_override("separation", 2)
+	row.add_child(details)
+	var name_label := _label(str(player.get("name", "Jogador")), 15)
+	name_label.clip_text = true
+	name_label.tooltip_text = name_label.text
+	details.add_child(name_label)
+	var role := "ANFITRIÃO" if is_host else "JOGADOR 2"
+	if is_you:
+		role += "  ·  VOCÊ"
+	details.add_child(_label(role, 10, tint))
+	var ready_label := _label("● PRONTO" if is_ready else "○ PREPARANDO", 10, ACCENT if is_ready else MUTED)
+	ready_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ready_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(ready_label)
+	return card
 
 
 func _update_controls() -> void:
@@ -341,14 +497,14 @@ func _update_controls() -> void:
 	copy_button.disabled = not inside
 	leave_button.disabled = not inside or busy
 	ready_button.disabled = not inside or busy
-	ready_button.text = "Marcar Pronto"
+	ready_button.text = "Estou pronto"
 	var all_ready := inside
 	for player: Dictionary in room.get("players", []):
 		all_ready = all_ready and bool(player.get("ready", false))
 		if player.get("id") == WebSocketClient.client_id:
-			ready_button.text = "Cancelar Pronto" if player.get("ready", false) else "Marcar Pronto"
+			ready_button.text = "✓  Pronto" if player.get("ready", false) else "Estou pronto"
 	start_button.disabled = not all_ready or room.get("host_id", "") != WebSocketClient.client_id or busy
-	start_button.text = "Iniciar partida" if room.get("host_id", "") == WebSocketClient.client_id else "Aguardando anfitrião"
+	start_button.text = "Iniciar partida  →" if room.get("host_id", "") == WebSocketClient.client_id else "Esperando o anfitrião"
 	for child in rooms_list.get_children():
 		if child is Button:
 			child.disabled = not online or inside or busy or bool(child.get_meta("full", false))
