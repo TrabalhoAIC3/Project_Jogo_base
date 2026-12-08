@@ -19,11 +19,10 @@ var icespear_level: int = 1
 # Lista dos inimigos próximos
 var enemy_close: Array[Node2D] = []
 
-# =========================
-# VIDA
-# =========================
-
 @export var HP: int = 100
+@export var Gold: int = 0
+@export var Level: int = 0
+@export var XP: int = 0
 
 # =========================
 # NÓS
@@ -216,3 +215,7 @@ func _on_hurt_box_hurt(damage):
 
 		# Remove o Player
 		queue_free()
+		
+func _input(event):
+	if event.is_action_pressed("ui_accept"):  # Enter/Space by default
+		SaveManager.save_game(self)
