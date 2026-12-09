@@ -23,8 +23,8 @@ var enemy_close: Array[Node2D] = []
 # VIDA
 # =========================
 
-@export var XP: int = 43
-@export var Gold: int = 120
+@export var XP: int = 0
+@export var Gold: int = 0
 @export var Level: int = 1
 @export var HP: int = 100*Level
 
@@ -40,11 +40,9 @@ func _ready() -> void:
 	health_bar.value = HP
 	attack()
 
-func gain_gold(amount: int) -> void:
-	Gold += maxi(amount, 0)
-
 func gain_xp(amount: int) -> void:
 	XP += maxi(amount, 0)
+	Gold += maxi(100, 0)
 	
 	if XP > 100:
 		var amount_of_levels: int = XP / 100
