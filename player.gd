@@ -23,20 +23,35 @@ var enemy_close: Array[Node2D] = []
 # VIDA
 # =========================
 
-@export var HP: int = 100
-var XP: int = 0
+@export var XP: int = 43
+@export var Gold: int = 120
+@export var Level: int = 1
+@export var HP: int = 100*Level
 
 
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group("local_player")
+	var saved := SaveManager.load_data()
+	Level = int(saved.get("Level", 1))
+	Gold = int(saved.get("Gold", 0))
+	XP = int(saved.get("XP", 0))
 	health_bar.max_value = HP
 	health_bar.value = HP
 	attack()
 
+func gain_gold(amount: int) -> void:
+	Gold += maxi(amount, 0)
 
 func gain_xp(amount: int) -> void:
 	XP += maxi(amount, 0)
+	
+	if XP > 100:
+		var amount_of_levels: int = XP / 100
+		var remainder: int = XP % 100
+		
+		Level += amount_of_levels
+		XP = remainder
 
 # =========================
 # NÓS
@@ -191,6 +206,7 @@ func _on_hurt_box_hurt(damage):
 	health_bar.value = HP
 
 	if HP <= 0:
+		SaveManager.save_game(self)
 		# Mostra a tela de Game Over
 		game_over.show_game_over()
 

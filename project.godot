@@ -22,6 +22,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 WebSocketClient="*res://websocket_client.gd"
+Cloud="*res://Save_Manager/cloud.gd"
+SaveManager="*uid://ebbeufm6i4ey"
 
 [dotnet]
 

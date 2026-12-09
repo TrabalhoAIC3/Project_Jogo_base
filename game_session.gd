@@ -328,6 +328,9 @@ func _remove_gem(id: String) -> void:
 
 
 func _return_to_lobby() -> void:
+	var player := get_tree().get_first_node_in_group("local_player")
+	if player != null:
+		SaveManager.save_game(player)
 	WebSocketClient.send_message({"type": "room_leave"})
 	get_tree().change_scene_to_file("res://lobby.tscn")
 

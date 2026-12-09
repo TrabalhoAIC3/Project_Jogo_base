@@ -207,6 +207,10 @@ func _valid_name() -> bool:
 		name_input.grab_focus()
 		return false
 	WebSocketClient.player_name = value
+	var key := value.to_lower().validate_filename()
+	if key != SaveManager.username:
+		SaveManager.username = key
+		SaveManager.pull_from_server()
 	return true
 
 

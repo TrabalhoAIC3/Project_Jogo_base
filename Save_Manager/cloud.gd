@@ -4,6 +4,17 @@ extends Node
 const API := "https://project-jogo-base.onrender.com"   # fill in after deploying
 const KEY := "k8Zp3xQw7LmN2vB9tR4yHs6Jd1Fa5Gc"
 
+signal save_finished(ok: bool)
+signal load_finished(data: Dictionary)
+
+func save_player_async(username: String, data: Dictionary) -> void:
+	var ok := await save_player(username, data)
+	save_finished.emit(ok)
+
+func load_player_async(username: String) -> void:
+	var data := await load_player(username)
+	load_finished.emit(data)
+
 # Saves a Dictionary for this username. Returns true on success.
 func save_player(username: String, data: Dictionary) -> bool:
 	var http := HTTPRequest.new()

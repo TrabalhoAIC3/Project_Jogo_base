@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bracb5qh87666"]
 
-[ext_resource type="Script" path="res://lobby.gd" id="1"]
+[ext_resource type="Script" uid="uid://cu37m6vv1qqb1" path="res://lobby.gd" id="1"]
 
-[node name="Lobby" type="Control"]
+[node name="Lobby" type="Control" unique_id=1222748715]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -246,6 +246,8 @@ func _apply_damage(damage: int) -> void:
 
 		# Obtém a cena principal
 		var scene_root = get_tree().current_scene
+		
+		
 
 		if scene_root != null:
 
