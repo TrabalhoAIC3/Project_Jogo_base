@@ -24,12 +24,18 @@ var enemy_close: Array[Node2D] = []
 # =========================
 
 @export var HP: int = 100
+@export var Gold: int = 0
+@export var Level: int = 0
 var XP: int = 0
 
 
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group("local_player")
+	var saved_stats: Dictionary = SaveManager.load_data()
+	Gold = int(saved_stats.get("Gold", Gold))
+	Level = int(saved_stats.get("Level", Level))
+	XP = int(saved_stats.get("XP", XP))
 	health_bar.max_value = HP
 	health_bar.value = HP
 	attack()
@@ -37,6 +43,11 @@ func _ready() -> void:
 
 func gain_xp(amount: int) -> void:
 	XP += maxi(amount, 0)
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_accept"):
+		SaveManager.save_game(self)
 
 # =========================
 # NÓS
